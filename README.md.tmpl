@@ -1,0 +1,77 @@
+# {{ .Title }}
+
+简化版 DDD 分层 Go 服务（Gin + GORM + Cobra + Viper + Zap）。
+
+## 快速开始
+
+```bash
+go mod tidy
+make run          # 默认使用 SQLite，端口 9000
+```
+
+验证服务：
+
+```bash
+curl http://localhost:9000/health
+curl "http://localhost:9000/api/v1/users?page=1&pageSize=10"
+```
+
+Swagger 文档：`http://localhost:9000/swagger/index.html`（首次需要 `make generate`）。
+
+## 常用命令
+
+| 命令 | 说明 |
+|------|------|
+| `make fmt` | 格式化代码 |
+| `make lint` | golangci-lint 静态检查 |
+| `make test` | 单元测试 |
+| `make verify` | 验收：fmt 检查 + vet + lint + 测试 + 分层检查 |
+| `make generate` | 生成 Swagger 文档（swag） |
+| `make build` / `make run` | 构建 / 本地运行 |
+| `make docker-build` / `make docker-run` | Docker 构建 / 运行 |
+
+## 目录结构
+
+```text
+.
+├── cmd/app                     # 入口：main.go -> app/server.go -> app/options
+├── config/config.yaml          # 默认配置
+├── docs                        # Swagger 文档（make generate 生成）与 ADR
+├── internal
+│   ├── config                  # 配置结构体
+│   ├── domain                  # 领域层：实体、仓储接口、领域服务（不依赖技术实现）
+│   │   └── user                # 示例聚合根
+│   ├── infrastructure          # 基础设施层：GORM 模型、mapper、仓储实现、迁移
+│   ├── interfaces              # 接口层：HTTP handler、DTO、路由、错误码
+│   ├── pkg                     # 内部公共包：migration、response
+│   └── server                  # 组合根：中间件、迁移、依赖注入、启动
+├── pkg                         # 外部可复用包：cors、database、generator、log
+└── scripts/check-layers.sh     # 分层依赖方向检查（make verify 调用）
+```
+
+依赖方向：`interfaces -> domain <- infrastructure`（依赖倒置）。详见 `docs/adr/0001-architecture.md`。
+
+## 配置说明
+
+`config/config.yaml` 主要配置项：
+
+- `server`：`bind` / `port` / `mode`（debug、release、test）与 CORS 白名单
+- `db`：`type`（`sqlite` 或 `mysql`）；SQLite 配置 `path`；MySQL 配置连接信息
+- `log`：日志文件路径、轮转大小、备份数、级别
+
+## 扩展点
+
+- **新增聚合**：在 `internal/domain/<aggregate>` 定义 entity/repository/service，在 `internal/infrastructure/persistence/<aggregate>` 实现仓储与 mapper，并在 `internal/server` 完成装配与迁移注册。参考 `user` 示例。
+- **切换 MySQL**：修改 `config.yaml` 的 `db.type` 为 `mysql` 并填写连接信息。
+- **接口文档**：handler 上的 swag 注解修改后执行 `make generate`。
+
+## 常见问题
+
+- **`make verify` 提示未格式化**：执行 `make fmt` 后重试。
+- **`make lint` 提示未安装 golangci-lint**：按提示执行 `go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.64.8`。
+- **首次构建失败**：先执行 `go mod tidy` 生成 `go.sum`。
+- **Swagger 页面为空**：执行 `make generate` 后重启服务。
+
+## 依赖说明
+
+模板自带 Gin、GORM（MySQL/SQLite）、Cobra、Viper、Zap + Lumberjack、Sonyflake、swaggo 全家桶。新增依赖请在 PR 中说明理由。

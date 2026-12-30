@@ -1,0 +1,21 @@
+package docs
+
+// 由 `make generate`（swag init）生成并覆盖本文件。
+// 此 stub 保证项目在未生成 Swagger 文档时也能编译与运行。
+
+import "github.com/swaggo/swag"
+
+var SwaggerInfo = &swag.Spec{
+	Version:          "1.0",
+	Host:             "localhost:9000",
+	BasePath:         "/api/v1",
+	Schemes:          []string{"http"},
+	Title:            "{{ .Title }}",
+	Description:      "{{ .Title }} API",
+	InfoInstanceName: "swagger",
+	SwaggerTemplate:  "{}",
+}
+
+func init() {
+	swag.Register(SwaggerInfo.InstanceName(), SwaggerInfo)
+}

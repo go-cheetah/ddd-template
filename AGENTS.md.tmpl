@@ -1,0 +1,31 @@
+# {{ .Title }}
+
+简化版 DDD 分层 Go 服务（Gin + GORM + Cobra + Viper + Zap）。模块路径：`{{ .Title }}`。
+
+## 常用命令
+
+- `make fmt` 格式化 / `make lint` 静态检查 / `make test` 单元测试
+- `make verify` 验收（fmt 检查 + vet + lint + test + 分层检查），提交前必须通过
+- `make generate` 生成 Swagger 文档（新增或修改接口后运行）
+- `make run` 本地运行（SQLite，默认端口 9000）
+
+## 架构边界
+
+依赖方向：`interfaces -> domain <- infrastructure`（依赖倒置）。
+
+- 仓储接口只定义在 `internal/domain/<aggregate>/repository.go`
+- `internal/domain` 不得导入 infrastructure / interfaces / server
+- `internal/interfaces` 不得导入 infrastructure
+- 依赖装配只发生在 `internal/server` 与 `cmd/app`
+- 分层违规由 `make verify`（`scripts/check-layers.sh`）强制检查
+
+## 禁区
+
+- 不要手改 `docs/` 下 swag 生成的文件，改注解后跑 `make generate`
+- 不要绕过 `internal/pkg/response` 的统一响应格式
+- 不要在 domain 层引入 Gin / GORM / 数据库模型
+
+## 文档
+
+- `README.md`：快速开始、配置说明、常见问题
+- `docs/adr/`：架构决策记录
