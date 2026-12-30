@@ -25,7 +25,9 @@
 - 不要绕过 `internal/pkg/response` 的统一响应格式
 - 不要在 domain 层引入 Gin / GORM / 数据库模型
 
-## 文档
+## 文档与验收
 
-- `README.md`：快速开始、配置说明、常见问题
-- `docs/adr/`：架构决策记录
+- 新需求先复制 `docs/specs/_template/` 到 `docs/specs/<需求名>/`，按 01-spec / 02-tasks / 03-verify 留痕
+- `02-tasks.md` 按阶段拆分，每条写明验证方式；`make verify` 通过后，在 `03-verify.md` 记一笔实际结果
+- 没跑过的写「未验证」，不许写成通过
+- 其他文档：`README.md`、`docs/README.md`、`docs/adr/`

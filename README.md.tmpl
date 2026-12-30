@@ -36,7 +36,10 @@ Swagger 文档：`http://localhost:9000/swagger/index.html`（首次需要 `make
 .
 ├── cmd/app                     # 入口：main.go -> app/server.go -> app/options
 ├── config/config.yaml          # 默认配置
-├── docs                        # Swagger 文档（make generate 生成）与 ADR
+├── docs                        # 文档索引、ADR 与需求三件套
+│   ├── README.md               # 文档索引
+│   ├── adr/                    # 架构决策记录
+│   └── specs/_template/        # 新需求三件套样板（01-spec / 02-tasks / 03-verify）
 ├── internal
 │   ├── config                  # 配置结构体
 │   ├── domain                  # 领域层：实体、仓储接口、领域服务（不依赖技术实现）
@@ -50,6 +53,8 @@ Swagger 文档：`http://localhost:9000/swagger/index.html`（首次需要 `make
 ```
 
 依赖方向：`interfaces -> domain <- infrastructure`（依赖倒置）。详见 `docs/adr/0001-architecture.md`。
+
+新需求从 `docs/specs/_template/` 复制一份到 `docs/specs/<需求名>/`，按 `01-spec.md`、`02-tasks.md`、`03-verify.md` 留痕；用法见 `docs/README.md`。
 
 ## 配置说明
 
